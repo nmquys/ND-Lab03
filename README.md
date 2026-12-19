@@ -11,7 +11,6 @@ Mô hình **GreenMart** theo file *Requirements* (không dùng địa chỉ bài
 | `22110179_NguyenMinhQuy_ND-Lab03.pdf` | Báo cáo (Predict → Build → Configure → Verify → Failover → Explain) |
 | `22110179_NguyenMinhQuy_ND-Lab03.pkt` | File Packet Tracer (dựng theo `configs/Cabling.txt` rồi dán CLI) |
 | `configs/` | Running-config từng thiết bị + bảng PC/cáp |
-| `report_assets/` | Hình topology tham chiếu |
 
 ## Thiết bị (13)
 
