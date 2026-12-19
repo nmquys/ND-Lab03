@@ -1,0 +1,47 @@
+! =====================================================================
+! NDLab03 - GreenMart | R1 (Cisco 2911) - HQ edge
+! G0/0 -> MLS1 G0/1 (172.31.0.2/30)
+! G0/1 -> R2 G0/1 WAN chinh (172.31.0.5/30)
+! G0/2 -> R2 G0/2 WAN du phong (172.31.0.9/30)
+! =====================================================================
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+enable secret class
+service password-encryption
+banner motd #GreenMart R1 - Chi danh cho nguoi duoc cap quyen#
+line console 0
+ password cisco
+ login
+ logging synchronous
+ exit
+line vty 0 4
+ password cisco
+ login
+ exit
+!
+interface gigabitethernet0/0
+ description TO-MLS1-ROUTED
+ ip address 172.31.0.2 255.255.255.252
+ no shutdown
+ exit
+interface gigabitethernet0/1
+ description WAN-PRIMARY-TO-R2
+ ip address 172.31.0.5 255.255.255.252
+ no shutdown
+ exit
+interface gigabitethernet0/2
+ description WAN-BACKUP-TO-R2
+ ip address 172.31.0.9 255.255.255.252
+ no shutdown
+ exit
+!
+! Summary HQ 10.10.0.0/16 qua MLS1 (KHONG dung /24 rieng le)
+ip route 10.10.0.0 255.255.0.0 172.31.0.1
+! Summary chi nhanh 10.20.0.0/16 qua WAN chinh
+ip route 10.20.0.0 255.255.0.0 172.31.0.6
+! Floating static AD 10 qua WAN du phong
+ip route 10.20.0.0 255.255.0.0 172.31.0.10 10
+end
+copy running-config startup-config

@@ -1,0 +1,24 @@
+NDLab03 - GreenMart | Bang dau noi (Port Mapping)
+Chuan cham bai: Requirements muc 1.3-1.4. Cap Cross-Over: MLS1-SW-A va R1-R2.
+
+Link                 | Dau A         | Dau B         | Loai cap (Packet Tracer)
+---------------------+---------------+---------------+--------------------------
+Trunk MLS1-SW-A      | MLS1 G0/2     | SW-A G0/1     | Copper Cross-Over
+Routed MLS1-R1       | MLS1 G0/1     | R1 G0/0       | Copper Straight-Through
+WAN chinh            | R1 G0/1       | R2 G0/1       | Copper Cross-Over
+WAN du phong         | R1 G0/2       | R2 G0/2       | Copper Cross-Over
+Trunk R2-SW-B        | R2 G0/0       | SW-B G0/1     | Copper Straight-Through
+PC-SA1               | PC-SA1 Fa0    | SW-A Fa0/1    | Copper Straight-Through
+PC-WH1               | PC-WH1 Fa0    | SW-A Fa0/9    | Copper Straight-Through
+PC-OF1               | PC-OF1 Fa0    | SW-A Fa0/17   | Copper Straight-Through
+PC-OF2               | PC-OF2 Fa0    | MLS1 Fa0/1    | Copper Straight-Through
+PC-SA2               | PC-SA2 Fa0    | MLS1 Fa0/13   | Copper Straight-Through
+PC-BS1               | PC-BS1 Fa0    | SW-B Fa0/1    | Copper Straight-Through
+PC-BS2               | PC-BS2 Fa0    | SW-B Fa0/2    | Copper Straight-Through
+PC-BC1               | PC-BC1 Fa0    | SW-B Fa0/11   | Copper Straight-Through
+
+Model:
+- R1, R2: Cisco 2911 (G0/0-G0/2, khong can module)
+- MLS1: Cisco 3560-24PS
+- SW-A, SW-B: Cisco 2960-24TT
+- 8 x PC-PT

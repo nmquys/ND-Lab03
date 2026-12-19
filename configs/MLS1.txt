@@ -1,0 +1,102 @@
+! =====================================================================
+! NDLab03 - GreenMart | MLS1 (Cisco 3560-24PS) - Layer 3 switch tru so
+! Inter-VLAN bang SVI + ip routing (Instruction Buoc 14, dia chi Requirement)
+! G0/2 -> SW-A G0/1 (trunk) | G0/1 -> R1 G0/0 (routed port 172.31.0.1/30)
+! Fa0/1-12 access VLAN 30 | Fa0/13-20 access VLAN 10
+! =====================================================================
+enable
+configure terminal
+hostname MLS1
+no ip domain-lookup
+enable secret class
+service password-encryption
+banner motd #GreenMart MLS1 - Chi danh cho nguoi duoc cap quyen#
+line console 0
+ password cisco
+ login
+ logging synchronous
+ exit
+line vty 0 4
+ password cisco
+ login
+ exit
+!
+! ---- VLAN (SVI chi up khi VLAN ton tai va co cong active) ----
+vlan 10
+ name SALES
+vlan 20
+ name WAREHOUSE
+vlan 30
+ name OFFICE
+vlan 99
+ name MANAGEMENT
+vlan 999
+ name NATIVE
+ exit
+!
+! ---- Access: PC-OF2 Fa0/1 (VLAN 30), PC-SA2 Fa0/13 (VLAN 10) ----
+interface range fastethernet0/1 - 12
+ description ACCESS-OFFICE
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+ exit
+interface range fastethernet0/13 - 20
+ description ACCESS-SALES
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ exit
+interface range fastethernet0/21 - 24
+ description UNUSED
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+!
+! ---- Trunk xuong SW-A: encapsulation TRUOC mode trunk (3560) ----
+interface gigabitethernet0/2
+ description TRUNK-TO-SW-A
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,99,999
+ switchport nonegotiate
+ no shutdown
+ exit
+!
+! ---- Routed port toi R1 ----
+interface gigabitethernet0/1
+ description ROUTED-TO-R1
+ no switchport
+ ip address 172.31.0.1 255.255.255.252
+ no shutdown
+ exit
+!
+! ---- ip routing + SVI gateway ----
+ip routing
+interface vlan 10
+ description GW-VLAN10-SALES
+ ip address 10.10.10.1 255.255.255.0
+ no shutdown
+ exit
+interface vlan 20
+ description GW-VLAN20-WAREHOUSE
+ ip address 10.10.20.1 255.255.255.0
+ no shutdown
+ exit
+interface vlan 30
+ description GW-VLAN30-OFFICE
+ ip address 10.10.30.1 255.255.255.0
+ no shutdown
+ exit
+interface vlan 99
+ description GW-VLAN99-MANAGEMENT
+ ip address 10.10.99.1 255.255.255.0
+ no shutdown
+ exit
+!
+! ---- Default route toi R1 (Requirement 1.5) ----
+ip route 0.0.0.0 0.0.0.0 172.31.0.2
+end
+copy running-config startup-config

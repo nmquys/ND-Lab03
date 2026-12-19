@@ -1,0 +1,64 @@
+! =====================================================================
+! NDLab03 - GreenMart | R2 (Cisco 2911) - Branch router-on-a-stick
+! G0/0 -> SW-B G0/1 (trunk, subinterface VLAN 110/120/199 + native 999)
+! G0/1 -> R1 G0/1 | G0/2 -> R1 G0/2
+! encapsulation dot1Q PHAI dung truoc ip address
+! =====================================================================
+enable
+configure terminal
+hostname R2
+no ip domain-lookup
+enable secret class
+service password-encryption
+banner motd #GreenMart R2 - Chi danh cho nguoi duoc cap quyen#
+line console 0
+ password cisco
+ login
+ logging synchronous
+ exit
+line vty 0 4
+ password cisco
+ login
+ exit
+!
+interface gigabitethernet0/0
+ description TRUNK-TO-SW-B
+ no ip address
+ no shutdown
+ exit
+interface gigabitethernet0/0.110
+ description GW-VLAN110-BR-SALES
+ encapsulation dot1Q 110
+ ip address 10.20.110.1 255.255.255.0
+ exit
+interface gigabitethernet0/0.120
+ description GW-VLAN120-BR-CASHIER
+ encapsulation dot1Q 120
+ ip address 10.20.120.1 255.255.255.0
+ exit
+interface gigabitethernet0/0.199
+ description GW-VLAN199-BR-MGMT
+ encapsulation dot1Q 199
+ ip address 10.20.199.1 255.255.255.0
+ exit
+interface gigabitethernet0/0.999
+ description NATIVE-VLAN
+ encapsulation dot1Q 999 native
+ exit
+!
+interface gigabitethernet0/1
+ description WAN-PRIMARY-TO-R1
+ ip address 172.31.0.6 255.255.255.252
+ no shutdown
+ exit
+interface gigabitethernet0/2
+ description WAN-BACKUP-TO-R1
+ ip address 172.31.0.10 255.255.255.252
+ no shutdown
+ exit
+!
+! Summary HQ 10.10.0.0/16 qua WAN chinh + floating AD 10
+ip route 10.10.0.0 255.255.0.0 172.31.0.5
+ip route 10.10.0.0 255.255.0.0 172.31.0.9 10
+end
+copy running-config startup-config

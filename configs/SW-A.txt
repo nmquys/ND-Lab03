@@ -1,0 +1,81 @@
+! =====================================================================
+! NDLab03 - GreenMart | SW-A (Cisco 2960-24TT) - Access switch tru so
+! G0/1 -> MLS1 G0/2 (trunk) | G0/2 shutdown
+! Fa0/1-8 VLAN 10 | Fa0/9-16 VLAN 20 | Fa0/17-23 VLAN 30
+! =====================================================================
+enable
+configure terminal
+hostname SW-A
+no ip domain-lookup
+enable secret class
+service password-encryption
+banner motd #GreenMart SW-A - Chi danh cho nguoi duoc cap quyen#
+line console 0
+ password cisco
+ login
+ logging synchronous
+ exit
+line vty 0 4
+ password cisco
+ login
+ exit
+!
+vlan 10
+ name SALES
+vlan 20
+ name WAREHOUSE
+vlan 30
+ name OFFICE
+vlan 99
+ name MANAGEMENT
+vlan 999
+ name NATIVE
+ exit
+!
+interface range fastethernet0/1 - 8
+ description ACCESS-SALES
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ exit
+interface range fastethernet0/9 - 16
+ description ACCESS-WAREHOUSE
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ exit
+interface range fastethernet0/17 - 23
+ description ACCESS-OFFICE
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+ exit
+interface fastethernet0/24
+ description UNUSED
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+!
+! 2960 khong can switchport trunk encapsulation
+interface gigabitethernet0/1
+ description TRUNK-TO-MLS1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,99,999
+ switchport nonegotiate
+ no shutdown
+ exit
+interface gigabitethernet0/2
+ description UNUSED
+ shutdown
+ exit
+!
+interface vlan 99
+ description MANAGEMENT-SVI
+ ip address 10.10.99.11 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 10.10.99.1
+end
+copy running-config startup-config

@@ -1,0 +1,72 @@
+! =====================================================================
+! NDLab03 - GreenMart | SW-B (Cisco 2960-24TT) - Access switch chi nhanh
+! G0/1 -> R2 G0/0 (trunk) | G0/2 shutdown
+! Fa0/1-10 VLAN 110 | Fa0/11-20 VLAN 120
+! =====================================================================
+enable
+configure terminal
+hostname SW-B
+no ip domain-lookup
+enable secret class
+service password-encryption
+banner motd #GreenMart SW-B - Chi danh cho nguoi duoc cap quyen#
+line console 0
+ password cisco
+ login
+ logging synchronous
+ exit
+line vty 0 4
+ password cisco
+ login
+ exit
+!
+vlan 110
+ name BR-SALES
+vlan 120
+ name BR-CASHIER
+vlan 199
+ name BR-MGMT
+vlan 999
+ name NATIVE
+ exit
+!
+interface range fastethernet0/1 - 10
+ description ACCESS-BR-SALES
+ switchport mode access
+ switchport access vlan 110
+ spanning-tree portfast
+ exit
+interface range fastethernet0/11 - 20
+ description ACCESS-BR-CASHIER
+ switchport mode access
+ switchport access vlan 120
+ spanning-tree portfast
+ exit
+interface range fastethernet0/21 - 24
+ description UNUSED
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+!
+interface gigabitethernet0/1
+ description TRUNK-TO-R2
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 110,120,199,999
+ switchport nonegotiate
+ no shutdown
+ exit
+interface gigabitethernet0/2
+ description UNUSED
+ shutdown
+ exit
+!
+interface vlan 199
+ description MANAGEMENT-SVI
+ ip address 10.20.199.11 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 10.20.199.1
+end
+copy running-config startup-config
